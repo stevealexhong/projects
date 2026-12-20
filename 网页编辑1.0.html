@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steve_Alex · 项目与其他</title>
+<meta name="description" content="Steve_Alex的个人主页：项目与联系方式">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+  /* ===== 设计变量（浅紫主题） ===== */
+  :root {
+    --bg: #F6F2FC;
+    --bg-cool: #EDE6F9;
+    --ink: #2A2438;
+    --ink-soft: #5E5674;
+    --ink-faint: #8D85A3;
+    --card: rgba(255, 255, 255, 0.52);
+    --card-strong: rgba(255, 255, 255, 0.68);
+    --card-border: rgba(255, 255, 255, 0.85);
+    --accent: #8B6FD4;
+    --accent-soft: rgba(139, 111, 212, 0.14);
+    --accent-2: #B79CF0;
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --radius-sm: 14px;
+    --shadow-card: 0 12px 40px rgba(105, 85, 160, 0.10);
+    --shadow-float: 0 20px 50px rgba(105, 85, 160, 0.16);
+    --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --transition-base: 0.22s ease;
+    --transition-smooth: 0.3s ease;
+  }
+
+  /* ===== 基础重置 ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--ink);
+    background:
+      linear-gradient(rgba(249, 246, 254, 0.78), rgba(237, 230, 249, 0.82)),
+      url("dabeijing.png") center center / cover no-repeat,
+      linear-gradient(165deg, #FBF9FE 0%, var(--bg) 38%, var(--bg-cool) 100%);
+    background-attachment: fixed, fixed, fixed;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  img, svg { display: block; max-width: 100%; height: auto; }
+
+  /* ===== 布局骨架 ===== */
+  .page { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 84px 0 8px; }
+  .section-head { margin-bottom: 36px; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  .kicker::before {
+    content: "";
+    width: 22px; height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: clamp(26px, 3.6vw, 36px);
+    line-height: 1.3;
+    margin: 0;
+  }
+  .section-desc {
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 560px;
+    margin: 12px 0 0;
+  }
+
+  /* ===== 毛玻璃卡片与按钮 ===== */
+  .glass {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgba(105, 85, 160, 0.10);
+    transition: transform var(--transition-base), box-shadow var(--transition-base), background var(--transition-base), color var(--transition-base);
+  }
+  .btn svg { width: 17px; height: 17px; flex: none; }
+  .btn:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 14px 30px rgba(105, 85, 160, 0.16);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(139, 111, 212, 0.28);
+  }
+  .btn-primary:hover {
+    background: rgba(139, 111, 212, 0.24);
+    color: #6E52BE;
+  }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(139, 111, 212, 0.45);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+
+  /* ===== 顶部导航 ===== */
+  .nav {
+    position: sticky;
+    top: 16px;
+    z-index: 50;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 12px 10px 18px;
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .nav-logo {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 4px 12px rgba(139, 111, 212, 0.35);
+  }
+  .nav .btn { padding: 10px 20px; font-size: 14px; }
+
+  /* ===== 项目板块 ===== */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .project-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+  .project-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-float);
+  }
+  .project-cover {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    transition: transform 0.4s ease;
+  }
+  .project-card:hover .project-cover { transform: scale(1.05); }
+  .project-body { padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .project-body h3 {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .project-body p {
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin: 0;
+    flex: 1;
+  }
+  .project-body .chips { margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+  }
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    margin-top: 4px;
+  }
+  .project-link svg { width: 15px; height: 15px; transition: transform 0.2s ease; }
+  .project-link:hover svg { transform: translateX(4px); }
+
+  /* ===== 联系板块 ===== */
+  .contact-card {
+    text-align: center;
+    padding: 64px 40px;
+    background: var(--card-strong);
+  }
+  .contact-card h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.6vw, 36px);
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .contact-card > p {
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto 30px;
+  }
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+  .contact-mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 26px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .contact-mail svg { width: 16px; height: 16px; color: var(--accent); }
+
+  /* ===== 页脚 ===== */
+  .footer {
+    padding: 56px 0 40px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 13px;
+  }
+  .footer .nav-brand { margin-bottom: 8px; justify-content: center; }
+  .footer .nav-logo { width: 30px; height: 30px; font-size: 13px; margin: 0; }
+  .footer .brand-text { font-size: 14px; color: var(--ink-soft); }
+  .footer p { margin: 0; }
+
+  /* ===== 返回顶部 ===== */
+  .to-top {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 60;
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    color: var(--accent);
+    box-shadow: 0 10px 30px rgba(105, 85, 160, 0.16);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(0.92);
+    transition: opacity var(--transition-smooth), transform var(--transition-smooth), visibility var(--transition-smooth), background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .to-top svg { width: 22px; height: 22px; }
+  .to-top:hover {
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 14px 34px rgba(105, 85, 160, 0.22);
+    transform: translateY(-2px) scale(1);
+  }
+  .to-top.is-show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+
+  /* ===== 滚动入场动画 ===== */
+  .reveal-ready [data-reveal] { opacity: 0; }
+  .reveal-ready [data-reveal].is-visible {
+    animation: fly-in 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+  @keyframes fly-in {
+    from { opacity: 0; translate: 0 46px; scale: 0.975; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  /* ===== 响应式适配 ===== */
+  @media (max-width: 900px) {
+    .projects-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 680px) {
+    section { padding-top: 64px; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .contact-card { padding: 48px 24px; }
+    .to-top { right: 18px; bottom: 18px; width: 46px; height: 46px; }
+    .to-top svg { width: 20px; height: 20px; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 0 16px; }
+    .project-body { padding: 20px 20px 22px; }
+    .contact-actions { flex-direction: column; align-items: center; }
+    .btn { width: 100%; justify-content: center; }
+  }
+
+  /* ===== 减少动画偏好 ===== */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>
+<script>
+  document.documentElement.classList.add('reveal-ready');
+</script>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="page">
+  <nav class="nav glass" aria-label="主导航">
+    <a class="nav-brand" href="#top">
+      <span class="brand-text">Steve_Alex的项目主页</span>
+    </a>
+    <a class="btn btn-primary" href="#contact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4z"></path></svg>
+      联系我
+    </a>
+  </nav>
+</header>
+
+<main class="page" id="top">
+
+  <!-- ===== 项目 ===== -->
+  <section id="projects">
+    <div class="section-head" data-reveal>
+      <p class="kicker">Projects</p>
+      <h2 class="section-title">杰作！</h2>
+      <p class="section-desc">项目已经开源，欢迎交流178731176@qq.com</p>
+    </div>
+    <div class="projects-grid">
+      <article class="project-card glass" data-reveal>
+        <div class="project-cover" style="background-image: url('CUTY');" role="img" aria-label="项目一的封面"></div>
+        <div class="project-body">
+          <h3>cuty</h3>
+          <p>一个可自定义外观的桌宠软件</p>
+          <a class="project-link" href="#projects">
+            查看
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </article>
+      <article class="project-card glass" data-reveal>
+        <div class="project-cover" style="background-image: url('HTML');" role="img" aria-label="项目二的封面"></div>
+        <div class="project-body">
+          <h3>HTML实时编辑</h3>
+          <p>网页编辑工具</p>
+          <a class="project-link" href="./editor_3.0.html" target="_blank" rel="noopener noreferrer">
+            立即体验
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </article>
+      <article class="project-card glass" data-reveal>
+        <div class="project-cover" style="background-image: url('HDMI');" role="img" aria-label="项目四的封面"></div>
+        <div class="project-body">
+          <h3>HDMI app</h3>
+          <p>把手机变成显示器，搭配采集卡和HDMI线使用的手机端app</p>
+          <a class="project-link" href="#projects">
+            详情
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </article>
+      <article class="project-card glass" data-reveal>
+        <div class="project-cover" style="background-image: url('QR');" role="img" aria-label="项目五的封面"></div>
+        <div class="project-body">
+          <h3>二维码生成器</h3>
+          <p>二维码生成工具</p>
+          <a class="project-link" href="./QRcode.html" target="_blank" rel="noopener noreferrer">
+            立即体验
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </article>
+      <article class="project-card glass" data-reveal>
+        <div class="project-cover" style="background-image: url('PPT');" role="img" aria-label="项目六的封面"></div>
+        <div class="project-body">
+          <h3>PPT辅助</h3>
+          <p>辅助制作ppt的软件，用于根据大纲一键生成PPT以及自动为PPT里的元素加上随机动画</p>
+          <a class="project-link" href="./PPT.html" target="_blank" rel="noopener noreferrer">
+            详情
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </article>
+      <article class="project-card glass" data-reveal>
+        <div class="project-cover" style="background-image: url('PPT');" role="img" aria-label="项目六的封面"></div>
+        <div class="project-body">
+          <h3>PPT辅助</h3>
+          <p>辅助制作ppt的软件，用于根据大纲一键生成PPT以及自动为PPT里的元素加上随机动画</p>
+          <a class="project-link" href="./PPT.html" target="_blank" rel="noopener noreferrer">
+            详情
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 其他（联系） ===== -->
+  <section id="contact">
+    <div class="contact-card glass" data-reveal>
+      <h2>也许，我们可以合作？</h2>
+      <p>无论是对我的建议还是合作的可能，或者单纯想打个招呼，都很欢迎:-)</p>
+      <div class="contact-actions">
+        <a class="btn btn-primary" href="https://www.bilibili.com" target="_blank" rel="noopener noreferrer">
+          或者，休息一下
+        </a>
+      </div>
+      <a class="contact-mail" href="mailto:178731176@qq.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg>
+        178731176@qq.com
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer page">
+  <a class="nav-brand" href="#top">
+    <span class="brand-text">Steve_Alex</span>
+  </a>
+</footer>
+
+<!-- ===== 返回顶部 ===== -->
+<button class="to-top" type="button" aria-label="返回顶部" title="返回顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5"></path>
+    <path d="m5 12 7-7 7 7"></path>
+  </svg>
+</button>
+
+<script>
+(function () {
+  'use strict';
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  var STEP = 140;
+  var io = null;
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  function setDelays() {
+    items.forEach(function (el) {
+      var siblings = Array.prototype.filter.call(el.parentElement.children, function (c) {
+        return c.hasAttribute('data-reveal');
+      });
+      var index = siblings.indexOf(el);
+      el.style.setProperty('--reveal-delay', (index > 0 ? index * STEP : 0) + 'ms');
+    });
+  }
+
+  function start() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduce || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+
+    if (io) io.disconnect();
+
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        } else if (entry.boundingClientRect.top > 0) {
+          entry.target.classList.remove('is-visible');
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -8% 0px'
+    });
+
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  setDelays();
+  start();
+
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      items.forEach(function (el) { el.classList.remove('is-visible'); });
+      start();
+    }
+  });
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var btn = document.querySelector('.to-top');
+  if (!btn) return;
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function update() {
+    if (window.scrollY > 400) {
+      btn.classList.add('is-show');
+    } else {
+      btn.classList.remove('is-show');
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    window.scrollTo({
+      top: 0,
+      behavior: reduce ? 'auto' : 'smooth'
+    });
+  });
+
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+
+</body>
+</html>
