@@ -189,15 +189,32 @@
     transform: translateY(-6px);
     box-shadow: var(--shadow-float);
   }
+
+  /* ---- 封面：左右轮播 + 淡入淡出 ---- */
   .project-cover {
+    position: relative;
     aspect-ratio: 4 / 3;
     overflow: hidden;
+    /* 兜底：JS 未生效 / 只有一张图时显示内联背景 */
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     pointer-events: none;
     transition: transform 0.4s ease;
   }
+  .cover-slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    will-change: opacity;
+  }
+  .cover-slide.is-active { opacity: 1; }
+
   .project-card:hover .project-cover { transform: scale(1.05); }
 
   /* 卡片下半部分文字区背景图（可通过 --card-bg 或内联 style 单独指定） */
@@ -410,7 +427,7 @@
     </div>
     <div class="projects-grid">
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('CUTY');" role="img" aria-label="项目一的封面"></div>
+        <div class="project-cover" style="background-image: url('CUTY');" data-covers="CUTY2, CUTY3" role="img" aria-label="项目一的封面"></div>
         <div class="project-body" style="--card-bg: url('1.png');">
           <h3>cuty</h3>
           <p>一个可自定义外观的桌宠软件</p>
@@ -421,7 +438,7 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('HTML');" role="img" aria-label="项目二的封面"></div>
+        <div class="project-cover" style="background-image: url('HTML');" data-covers="HTML2, HTML3" role="img" aria-label="项目二的封面"></div>
         <div class="project-body" style="--card-bg: url('2.png');">
           <h3>HTML实时编辑</h3>
           <p>网页编辑工具</p>
@@ -432,7 +449,7 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('HDMI');" role="img" aria-label="项目三的封面"></div>
+        <div class="project-cover" style="background-image: url('HDMI');" data-covers="HDMI2, HDMI3" role="img" aria-label="项目三的封面"></div>
         <div class="project-body" style="--card-bg: url('3.png');">
           <h3>HDMI app</h3>
           <p>把手机变成显示器，搭配采集卡和HDMI线使用的手机端app</p>
@@ -443,7 +460,7 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('QR');" role="img" aria-label="项目四的封面"></div>
+        <div class="project-cover" style="background-image: url('QR');" data-covers="QR2, QR3" role="img" aria-label="项目四的封面"></div>
         <div class="project-body" style="--card-bg: url('4.png');">
           <h3>二维码生成器</h3>
           <p>二维码生成工具</p>
@@ -454,7 +471,7 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('PPT');" role="img" aria-label="项目五的封面"></div>
+        <div class="project-cover" style="background-image: url('PPT');" data-covers="PPT2, PPT3" role="img" aria-label="项目五的封面"></div>
         <div class="project-body" style="--card-bg: url('5.png');">
           <h3>PPT辅助</h3>
           <p>辅助制作ppt的软件，用于根据大纲一键生成PPT以及自动为PPT里的元素加上随机动画</p>
@@ -465,7 +482,7 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('SHIP');" role="img" aria-label="项目六的封面"></div>
+        <div class="project-cover" style="background-image: url('SHIP');" data-covers="SHIP2, SHIP3" role="img" aria-label="项目六的封面"></div>
         <div class="project-body" style="--card-bg: url('6.png');">
           <h3>航行模拟</h3>
           <p>模拟船长，在广阔无垠的海面上自由航行</p>
@@ -480,7 +497,7 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('MI');" role="img" aria-label="项目七的封面"></div>
+        <div class="project-cover" style="background-image: url('MI');" data-covers="MI2, MI3" role="img" aria-label="项目七的封面"></div>
         <div class="project-body" style="--card-bg: url('7.png');">
           <h3>关于米环表盘</h3>
           <p>这里有已经完工的表盘和一些制作表盘能用到的工具，调试设备用的是米环10，能保证兼容性，其他型号未知</p>
@@ -609,6 +626,116 @@
 
   window.addEventListener('scroll', update, { passive: true });
   update();
+})();
+</script>
+
+<!-- ===== 封面轮播（淡入淡出） ===== -->
+<script>
+(function () {
+  'use strict';
+
+  var covers = Array.prototype.slice.call(document.querySelectorAll('.project-cover'));
+  if (!covers.length) return;
+
+  /* 开启"减少动画"偏好时保持静态首图 */
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
+
+  var INTERVAL = 3600;   /* 每张停留时长(ms) */
+  var FADE = 900;        /* 淡入淡出时长(ms)，需与 CSS 中 .cover-slide 的 transition 一致 */
+
+  /* 读取元素当前的内联背景图地址 */
+  function parseBgUrl(el) {
+    var bg = el.style.backgroundImage || '';
+    if (!bg || bg === 'none') {
+      bg = window.getComputedStyle(el).backgroundImage || '';
+    }
+    var m = /url\((['"]?)(.*?)\1\)/.exec(bg);
+    return m ? m[2] : '';
+  }
+
+  /* 预加载：返回 Promise<boolean>，避免轮播到不存在的图片时出现空白 */
+  function preload(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(true); };
+      img.onerror = function () { resolve(false); };
+      img.src = src;
+    });
+  }
+
+  function initCover(cover) {
+    var urls = [];
+
+    /* 第一张：沿用 HTML 里写的内联 background-image */
+    var first = parseBgUrl(cover);
+    if (first) urls.push(first);
+
+    /* 后续图片：data-covers="a.png, b.png, c.png" */
+    var attr = cover.getAttribute('data-covers') || '';
+    attr.split(',').forEach(function (s) {
+      s = s.trim();
+      if (s) urls.push(s);
+    });
+
+    if (urls.length < 2) return; /* 只有一张，不轮播，保持原样 */
+
+    Promise.all(urls.map(preload)).then(function (results) {
+      var valid = [];
+      urls.forEach(function (u, i) { if (results[i]) valid.push(u); });
+
+      if (valid.length < 2) {
+        /* 有效图片不足两张：退化为静态首图 */
+        if (valid.length === 1) {
+          cover.style.backgroundImage = 'url("' + valid[0] + '")';
+        }
+        return;
+      }
+
+      /* 用图层接管显示，清掉容器自身的背景以免穿透 */
+      cover.style.backgroundImage = 'none';
+
+      var slides = valid.map(function (src, i) {
+        var el = document.createElement('div');
+        el.className = 'cover-slide' + (i === 0 ? ' is-active' : '');
+        el.style.backgroundImage = 'url("' + src + '")';
+        cover.appendChild(el);
+        return el;
+      });
+
+      var idx = 0;
+      var timer = null;
+
+      function next() {
+        slides[idx].classList.remove('is-active');
+        idx = (idx + 1) % slides.length;
+        slides[idx].classList.add('is-active');
+      }
+      function start() {
+        if (timer) return;
+        timer = window.setInterval(next, INTERVAL);
+      }
+      function stop() {
+        if (timer) { window.clearInterval(timer); timer = null; }
+      }
+
+      /* 悬停暂停，移出继续 */
+      var card = cover.closest ? cover.closest('.project-card') : null;
+      if (card) {
+        card.addEventListener('mouseenter', stop);
+        card.addEventListener('mouseleave', start);
+      }
+
+      /* 切到后台暂停，回到前台继续 */
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { stop(); } else { start(); }
+      });
+
+      start();
+    });
+  }
+
+  covers.forEach(initCover);
 })();
 </script>
 
