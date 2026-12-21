@@ -18,9 +18,11 @@
 
 import os
 import re
+import socket        
 import subprocess
 import sys
 import threading
+import time         
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
@@ -283,6 +285,169 @@ def read_git_state(root: Path) -> GitState:
         st.error = "Git 状态读取失败：{}".format(exc)
     return st
 
+# ============================================================
+# 网络监控：本机上传 / 下载速度 + GitHub 连接延迟
+# ============================================================
+def _fmt_speed(bps: float) -> str:
+    """把字节/秒格式化为自动切换 B / KB / MB 的文本。"""
+    v = max(0.0, float(bps or 0.0))
+    if v < 1024.0:
+        return "{:.0f} B/s".format(v)
+    v /= 1024.0
+    if v < 1024.0:
+        return "{:.1f} KB/s".format(v)
+    v /= 1024.0
+    if v < 100.0:
+        return "{:.1f} MB/s".format(v)
+    return "{:.0f} MB/s".format(v)
+
+
+def _linux_net_sample() -> Tuple[int, int]:
+    recv = sent = 0
+    with open("/proc/net/dev", "r", encoding="utf-8", errors="replace") as f:
+        for line in f.readlines()[2:]:
+            parts = line.split()
+            if len(parts) >= 10:
+                try:
+                    recv += int(parts[1])
+                    sent += int(parts[9])
+                except ValueError:
+                    pass
+    return recv, sent
+
+
+def _mac_net_sample() -> Tuple[int, int]:
+    out = subprocess.run(
+        ["netstat", "-ib"], capture_output=True, text=True,
+        timeout=10, creationflags=CREATE_NO_WINDOW,
+    ).stdout
+    recv = sent = 0
+    for line in out.splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 10 and "<Link#" in parts[2]:
+            try:
+                recv += int(parts[6])
+                sent += int(parts[9])
+            except ValueError:
+                pass
+    return recv, sent
+
+
+class SpeedMonitor(threading.Thread):
+    """后台每秒采样一次本机网络收发字节数，计算上传 / 下载速度。"""
+
+    def __init__(self, signal):
+        super().__init__(daemon=True)
+        self._signal = signal
+        self._stop_event = threading.Event()
+        self._proc: Optional[subprocess.Popen] = None
+
+    def stop(self):
+        self._stop_event.set()
+        proc = self._proc
+        if proc is not None:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
+
+    def run(self):
+        try:
+            if os.name == "nt":
+                self._run_windows()
+            elif sys.platform == "darwin":
+                self._sample_loop(_mac_net_sample)
+            else:
+                self._sample_loop(_linux_net_sample)
+        except Exception:
+            pass
+
+    def _run_windows(self):
+        script = (
+            "$ErrorActionPreference='SilentlyContinue';"
+            "while($true){"
+            "$r=0;$s=0;"
+            "Get-NetAdapterStatistics | ForEach-Object { $r += $_.ReceivedBytes; $s += $_.SentBytes };"
+            "[Console]::Out.WriteLine(('{0} {1}' -f $r,$s));"
+            "[Console]::Out.Flush();"
+            "Start-Sleep -Milliseconds 1000"
+            "}"
+        )
+        self._proc = subprocess.Popen(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, bufsize=1, creationflags=CREATE_NO_WINDOW,
+        )
+        prev_t = None
+        prev_val = None
+        stream = self._proc.stdout
+        try:
+            while not self._stop_event.is_set() and stream is not None:
+                line = stream.readline()
+                if not line:
+                    break
+                parts = line.split()
+                if len(parts) != 2:
+                    continue
+                try:
+                    recv, sent = int(parts[0]), int(parts[1])
+                except ValueError:
+                    continue
+                now = time.monotonic()
+                if prev_t is not None and now > prev_t:
+                    dt = now - prev_t
+                    dr = max(0, recv - prev_val[0])
+                    ds = max(0, sent - prev_val[1])
+                    self._signal.emit(dr / dt, ds / dt)
+                prev_t = now
+                prev_val = (recv, sent)
+        except Exception:
+            pass
+
+    def _sample_loop(self, sample_fn):
+        prev_t = None
+        prev_val = None
+        while not self._stop_event.is_set():
+            try:
+                recv, sent = sample_fn()
+            except Exception:
+                self._stop_event.wait(1.0)
+                continue
+            now = time.monotonic()
+            if prev_t is not None and now > prev_t:
+                dt = now - prev_t
+                dr = max(0, recv - prev_val[0])
+                ds = max(0, sent - prev_val[1])
+                self._signal.emit(dr / dt, ds / dt)
+            prev_t = now
+            prev_val = (recv, sent)
+            self._stop_event.wait(1.0)
+
+
+class LatencyMonitor(threading.Thread):
+    """后台测量到 GitHub (443) 的 TCP 连接延迟。"""
+
+    def __init__(self, signal, interval: float = 4.0, timeout: float = 1.5):
+        super().__init__(daemon=True)
+        self._signal = signal
+        self._interval = interval
+        self._timeout = timeout
+        self._stop_event = threading.Event()
+
+    def stop(self):
+        self._stop_event.set()
+
+    def run(self):
+        while not self._stop_event.is_set():
+            ms: Optional[float] = None
+            try:
+                t0 = time.perf_counter()
+                with socket.create_connection(("github.com", 443), timeout=self._timeout):
+                    ms = (time.perf_counter() - t0) * 1000.0
+            except Exception:
+                ms = None
+            self._signal.emit(ms)
+            self._stop_event.wait(self._interval)
 
 # ============================================================
 # 图片：按内容加载（仓库里的封面没有扩展名），缓存缩放结果
@@ -606,6 +771,8 @@ class App(QMainWindow):
     _progress_signal = pyqtSignal(int)
     _log_signal = pyqtSignal(str)
     _done_signal = pyqtSignal(bool, str)
+    _speed_signal = pyqtSignal(float, float)   
+    _latency_signal = pyqtSignal(object)       
 
     def __init__(self):
         super().__init__()
@@ -623,6 +790,15 @@ class App(QMainWindow):
         self.worker: Optional[threading.Thread] = None
         self._busy = False
 
+        # 网络监控状态
+        self._net_down = 0.0
+        self._net_up = 0.0
+        self._net_ready = False
+        self._latency_ms: Optional[float] = None
+        self._latency_tried = False
+        self._speed_monitor: Optional[SpeedMonitor] = None
+        self._latency_monitor: Optional[LatencyMonitor] = None
+
         app = QApplication.instance()
         if app is not None:
             app.setStyleSheet(STYLE)
@@ -630,9 +806,12 @@ class App(QMainWindow):
         self._progress_signal.connect(self._on_progress)
         self._log_signal.connect(self.log)
         self._done_signal.connect(self._on_sync_done)
+        self._speed_signal.connect(self._on_speed)          
+        self._latency_signal.connect(self._on_latency)
 
         self._build_ui()
         self.reload_projects(first=True)
+        self._start_monitors()
 
     # ------------------------------------------------------------------
     # 界面：从上到下依次是 header / 作品列表 + 详情 / GitHub 同步
@@ -666,6 +845,15 @@ class App(QMainWindow):
         words.addWidget(title)
         hlay.addLayout(words)
         hlay.addStretch(1)
+
+        # 实时网速 / GitHub 延迟
+        self.net_label = QLabel("↓ —   ↑ —   ·   GitHub —")
+        self.net_label.setObjectName("NavTag")
+        self.net_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.net_label.setMinimumWidth(250)
+        self.net_label.setToolTip("实时网络速度（下载 / 上传）与到 GitHub 的 TCP 连接延迟")
+        hlay.addWidget(self.net_label)
+
         self.stats_label = QLabel("")
         self.stats_label.setObjectName("NavTag")
         hlay.addWidget(self.stats_label)
@@ -1144,6 +1332,38 @@ class App(QMainWindow):
                 self.log("仓库状态：" + (st.error or "Git 不可用"))
 
     # ------------------------------------------------------------------
+    # 网络速度 / GitHub 延迟：后台线程 -> 信号 -> 这里更新标签
+    # ------------------------------------------------------------------
+    def _start_monitors(self):
+        self._speed_monitor = SpeedMonitor(self._speed_signal)
+        self._speed_monitor.start()
+        self._latency_monitor = LatencyMonitor(self._latency_signal)
+        self._latency_monitor.start()
+        self._refresh_net_label()
+
+    def _on_speed(self, down: float, up: float):
+        self._net_down = down
+        self._net_up = up
+        self._net_ready = True
+        self._refresh_net_label()
+
+    def _on_latency(self, ms):
+        self._latency_tried = True
+        self._latency_ms = ms
+        self._refresh_net_label()
+
+    def _refresh_net_label(self):
+        down = _fmt_speed(self._net_down) if self._net_ready else "—"
+        up = _fmt_speed(self._net_up) if self._net_ready else "—"
+        if not self._latency_tried:
+            lat = "GitHub —"
+        elif self._latency_ms is None:
+            lat = "GitHub 超时"
+        else:
+            lat = "GitHub {:.0f} ms".format(self._latency_ms)
+        self.net_label.setText("↓ {}   ↑ {}   ·   {}".format(down, up, lat))
+
+    # ------------------------------------------------------------------
     # 同步到 GitHub（后台线程，日志 / 进度通过信号回到界面线程）
     # ------------------------------------------------------------------
     def start_sync(self):
@@ -1307,6 +1527,15 @@ class App(QMainWindow):
         box.setEscapeButton(btn_no)
         box.exec_()
         return box.clickedButton() is btn_yes
+    
+    def closeEvent(self, event):
+        for mon in (self._speed_monitor, self._latency_monitor):
+            try:
+                if mon is not None:
+                    mon.stop()
+            except Exception:
+                pass
+        super().closeEvent(event)
 
 
 # ============================================================
