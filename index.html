@@ -199,7 +199,25 @@
     transition: transform 0.4s ease;
   }
   .project-card:hover .project-cover { transform: scale(1.05); }
-  .project-body { padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+  /* 卡片下半部分文字区背景图（可通过 --card-bg 或内联 style 单独指定） */
+  .project-body {
+    --card-bg: url("dabeijing.png");
+    position: relative;
+    padding: 26px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.76), rgba(246, 242, 252, 0.84)),
+      var(--card-bg) center center / cover no-repeat;
+  }
+  .project-body > * {
+    position: relative;
+    z-index: 1;
+  }
   .project-body h3 {
     font-family: var(--font-serif);
     font-size: 18px;
@@ -393,7 +411,7 @@
     <div class="projects-grid">
       <article class="project-card glass" data-reveal>
         <div class="project-cover" style="background-image: url('CUTY');" role="img" aria-label="项目一的封面"></div>
-        <div class="project-body">
+        <div class="project-body" style="--card-bg: url('1.png');">
           <h3>cuty</h3>
           <p>一个可自定义外观的桌宠软件</p>
           <a class="project-link" href="#projects">
@@ -404,7 +422,7 @@
       </article>
       <article class="project-card glass" data-reveal>
         <div class="project-cover" style="background-image: url('HTML');" role="img" aria-label="项目二的封面"></div>
-        <div class="project-body">
+        <div class="project-body" style="--card-bg: url('2.png');">
           <h3>HTML实时编辑</h3>
           <p>网页编辑工具</p>
           <a class="project-link" href="./editor_3.0.html" target="_blank" rel="noopener noreferrer">
@@ -415,7 +433,7 @@
       </article>
       <article class="project-card glass" data-reveal>
         <div class="project-cover" style="background-image: url('HDMI');" role="img" aria-label="项目三的封面"></div>
-        <div class="project-body">
+        <div class="project-body" style="--card-bg: url('3.png');">
           <h3>HDMI app</h3>
           <p>把手机变成显示器，搭配采集卡和HDMI线使用的手机端app</p>
           <a class="project-link" href="#projects">
@@ -426,7 +444,7 @@
       </article>
       <article class="project-card glass" data-reveal>
         <div class="project-cover" style="background-image: url('QR');" role="img" aria-label="项目四的封面"></div>
-        <div class="project-body">
+        <div class="project-body" style="--card-bg: url('4.png');">
           <h3>二维码生成器</h3>
           <p>二维码生成工具</p>
           <a class="project-link" href="./QRcode.html" target="_blank" rel="noopener noreferrer">
@@ -437,7 +455,7 @@
       </article>
       <article class="project-card glass" data-reveal>
         <div class="project-cover" style="background-image: url('PPT');" role="img" aria-label="项目五的封面"></div>
-        <div class="project-body">
+        <div class="project-body" style="--card-bg: url('5.png');">
           <h3>PPT辅助</h3>
           <p>辅助制作ppt的软件，用于根据大纲一键生成PPT以及自动为PPT里的元素加上随机动画</p>
           <a class="project-link" href="./PPT.html" target="_blank" rel="noopener noreferrer">
@@ -448,7 +466,7 @@
       </article>
       <article class="project-card glass" data-reveal>
         <div class="project-cover" style="background-image: url('SHIP');" role="img" aria-label="项目六的封面"></div>
-        <div class="project-body">
+        <div class="project-body" style="--card-bg: url('6.png');">
           <h3>航行模拟</h3>
           <p>模拟船长，在广阔无垠的海面上自由航行</p>
           <a class="project-link" href="./SHIP_GO.html" target="_blank" rel="noopener noreferrer">
@@ -462,8 +480,8 @@
         </div>
       </article>
       <article class="project-card glass" data-reveal>
-        <div class="project-cover" style="background-image: url('MI');" role="img" aria-label="项目五的封面"></div>
-        <div class="project-body">
+        <div class="project-cover" style="background-image: url('MI');" role="img" aria-label="项目七的封面"></div>
+        <div class="project-body" style="--card-bg: url('7.png');">
           <h3>关于米环表盘</h3>
           <p>这里有已经完工的表盘和一些制作表盘能用到的工具，调试设备用的是米环10，能保证兼容性，其他型号未知</p>
           <a class="project-link" href="./BAND.html" target="_blank" rel="noopener noreferrer">
